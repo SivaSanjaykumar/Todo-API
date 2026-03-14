@@ -27,10 +27,20 @@ const createTodo = async (req, res) => {
 
 const getTodo = async (req, res) => {
     try {
-        const todos = await Todo.find({ user: req.user.id }).sort({ createdAt: -1 })
+        const page = parseInt(req.query.page) || 1;
+        const limit = parseInt(req.query.limit) || 10;
+
+        const skip = (page - 1) * limit;
+
+        const total = await Todo.countDocuments({ user: req.user.id });
+        const todos = await Todo.find({ user: req.user.id }).sort({ createdAt: -1 }).skip(skip).limit(limit)
 
         return res.status(200).json({
-            message: "Todos fetched Successfully",
+            message: "Todos fetched successfully",
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
             count: todos.length,
             todos
         })
